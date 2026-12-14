@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="SEOUL 2027">
+<title>首爾｜地圖總覽</title>
+<meta name="description" content="2027 春節首爾行地圖總覽：已確定行程、待確認項目與推薦景點位置。">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#17365d;line-height:1.6;
+background:#eef6ff;background-image:linear-gradient(rgba(125,179,232,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(125,179,232,.35) 1px,transparent 1px);background-size:26px 26px}
+a{color:inherit;text-decoration:none}
+.desktop-site-nav{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);border-bottom:2.5px solid #17365d}
+.desktop-site-nav .inner{max-width:1120px;margin:auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.site-brand{font-weight:900;letter-spacing:.04em}.site-brand span{color:#2f6fb7}
+.site-links{display:flex;gap:10px;font-size:14px;font-weight:800}
+.site-links a{padding:6px 14px;border-radius:999px;border:2px solid transparent}
+.site-links a.active{background:#17365d;color:#fff;border-color:#17365d;box-shadow:2px 2px 0 #7db3e8}
+header{text-align:center;padding:44px 20px 18px}
+.eyebrow{color:#2f6fb7;font-size:12px;font-weight:900;letter-spacing:.15em}
+h1{font-size:clamp(32px,6vw,54px);margin:8px 0 10px;text-decoration:underline wavy #7db3e8 3px;text-underline-offset:8px}
+header p{color:#5a7396;max-width:680px;margin:0 auto}
+main{max-width:1120px;margin:auto;padding:10px 18px 90px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.legend span{background:#fff;border:2px solid #17365d;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:800;box-shadow:2px 2px 0 rgba(23,54,93,.55)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #17365d;vertical-align:-1px;margin-right:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 16px}
+.filters button{cursor:pointer;font:800 14px system-ui,"Noto Sans TC",sans-serif;padding:9px 18px;border-radius:999px;border:2.5px solid #17365d;background:#fff;color:#17365d;box-shadow:2px 2px 0 rgba(23,54,93,.55)}
+.filters button[aria-pressed=true]{background:#17365d;color:#fff;box-shadow:3px 3px 0 #7db3e8}
+#map{height:62vh;min-height:420px;border:2.5px solid #17365d;border-radius:20px;box-shadow:4px 4px 0 rgba(23,54,93,.85);z-index:1}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #17365d;display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 rgba(23,54,93,.5)}
+.pin b{transform:rotate(45deg);color:#fff;font-size:13px;line-height:1}
+.pin.confirmed{background:#e5484d;width:34px;height:34px}.pin.confirmed b{font-size:17px}
+.pin.pending{background:#f5a524}.pin.city{background:#2f6fb7}.pin.winter{background:#0e9594}
+.leaflet-popup-content{font-family:system-ui,"Noto Sans TC",sans-serif;color:#17365d}
+.leaflet-popup-content h3{margin:0 0 4px;font-size:16px}
+.leaflet-popup-content p{margin:0 0 8px;font-size:13px;color:#5a7396}
+.leaflet-popup-content a{font-weight:800;color:#17365d;background:#dbeafe;border:2px solid #17365d;border-radius:999px;padding:2px 10px}
+h2{margin:34px 0 12px;text-decoration:underline wavy #7db3e8 3px;text-underline-offset:6px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.item{background:#fff;border:2.5px solid #17365d;border-radius:16px;padding:12px 16px;box-shadow:3px 3px 0 rgba(23,54,93,.8);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.item strong{display:block;font-size:15px}.item small{color:#5a7396;font-size:12.5px}
+.note{color:#5a7396;font-size:12.5px;margin-top:22px}
+footer{text-align:center;background:#fff;color:#17365d;border-top:2.5px solid #17365d;padding:24px;font-size:12px;font-weight:700}
+.bottom-nav{display:none}
+@media(max-width:700px){
+ .desktop-site-nav .site-links{display:none}
+ #map{height:56vh}
+ .bottom-nav{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:1000;background:#fff;border:2.5px solid #17365d;border-radius:999px;box-shadow:3px 3px 0 rgba(23,54,93,.85);overflow:hidden}
+ .bottom-nav a{flex:1;text-align:center;padding:10px 4px;font-size:13px;font-weight:800}
+ .bottom-nav a[aria-current=page]{background:#17365d;color:#fff}
+ .nav-icon{display:block;font-size:16px;line-height:1.2}
+}
+</style></head><body>
+<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
+<header><div class="eyebrow">SEOUL TRIP · 2027 · MAP</div><h1>地圖總覽</h1>
+<p>紅色是已確定行程，橘色是待確認，藍色與綠色是推薦景點。點標記或下方清單可以看說明與導航。</p></header>
+<main>
+<div class="legend">
+<span><i class="dot" style="background:#e5484d"></i>已確定行程</span>
+<span><i class="dot" style="background:#f5a524"></i>待確認</span>
+<span><i class="dot" style="background:#2f6fb7"></i>推薦景點・市區</span>
+<span><i class="dot" style="background:#0e9594"></i>推薦景點・冬季近郊</span>
+</div>
+<div class="filters" role="group" aria-label="地圖篩選">
+<button data-filter="all" aria-pressed="true">全部</button>
+<button data-filter="confirmed" aria-pressed="false">已確定</button>
+<button data-filter="city" aria-pressed="false">推薦・市區</button>
+<button data-filter="winter" aria-pressed="false">推薦・冬季近郊</button>
+</div>
+<div id="map" aria-label="首爾行地圖"></div>
+<h2>天氣預報</h2>
+<p class="note" style="margin:0 0 12px">開頁面自動抓最新預報（Open-Meteo），停留期間每 30 分鐘自動更新，也可以手動更新。出發前兩週起會顯示到旅遊日期的預報。<span id="wx-updated"></span> <button id="wx-refresh" style="cursor:pointer;font:800 12.5px system-ui,'Noto Sans TC',sans-serif;padding:3px 12px;border-radius:999px;border:2px solid #17365d;background:#dbeafe;color:#17365d">手動更新</button></p>
+<div class="list" id="wx-cards"></div>
+
+<h2>已確定與待確認</h2>
+<div class="list" id="list-confirmed"></div>
+<h2>推薦景點・市區</h2>
+<div class="list" id="list-city"></div>
+<h2>推薦景點・冬季近郊</h2>
+<div class="list" id="list-winter"></div>
+<p class="note">地圖標示為概略位置，實際導航請點標記內的 Google 地圖連結。紅色虛線為已確定動線（機場→首爾市區→Vivaldi Park），綠色虛線為雪場往返順路的加平—洪川方向。機票與首爾市區住宿尚未訂妥，確認後會更新標記。</p>
+</main>
+<footer>首爾地圖總覽｜已確定 × 推薦景點 · 繁體中文</footer>
+<nav class="bottom-nav" aria-label="主要導覽"><a href="./"><span class="nav-icon" aria-hidden="true">▦</span>行事曆</a><a href="./attractions.html"><span class="nav-icon" aria-hidden="true">⌖</span>景點介紹</a><a href="./map.html" aria-current="page"><span class="nav-icon" aria-hidden="true">◎</span>地圖總覽</a></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const PLACES=[
+ // 已確定 / 待確認
+ {n:"Vivaldi Park 滑雪度假村",c:"confirmed",lat:37.6481,lng:127.6841,d:"✅ 已確定：2027/2/3 入住、2/5 退房，2 晚 2 間房。",q:"Sono Vivaldi Park Hongcheon"},
+ {n:"仁川國際機場",c:"pending",lat:37.4602,lng:126.4407,d:"⏳ 待確認：機票尚未訂，預計 1/31 抵達、2/13 離開。",q:"Incheon International Airport"},
+ // 推薦・市區（弘大）
+ {n:"弘大 Red Road",c:"city",lat:37.5558,lng:126.9237,d:"弘大｜街頭表演與夜間商圈",q:"Hongdae Red Road Seoul"},
+ {n:"弘大主街商圈",c:"city",lat:37.5565,lng:126.9225,d:"弘大｜服飾購物與拍貼",q:"Hongik University shopping street Seoul"},
+ {n:"延南洞・京義線森林公園",c:"city",lat:37.5620,lng:126.9230,d:"弘大｜散步與特色咖啡廳",q:"Gyeongui Line Forest Park Seoul"},
+ {n:"弘大亂打秀 NANTA",c:"city",lat:37.5515,lng:126.9205,d:"弘大｜非語言喜劇表演",q:"Hongdae NANTA Theatre Seoul"},
+ {n:"K-POP SQUARE 弘大",c:"city",lat:37.5568,lng:126.9255,d:"弘大｜K-POP 周邊與限定商品",q:"K POP SQUARE Hongdae Seoul"},
+ {n:"KT&G 想像庭院",c:"city",lat:37.5507,lng:126.9219,d:"弘大｜文創設計與展覽",q:"KT&G Sangsangmadang Hongdae Seoul"},
+ {n:"AK PLAZA・animate 弘大",c:"city",lat:37.5572,lng:126.9245,d:"弘大｜動漫・遊戲周邊",q:"Animate Hongdae AK Plaza Seoul"},
+ {n:"弘大韓式四格拍貼",c:"city",lat:37.5545,lng:126.9230,d:"弘大｜拍照・韓國流行文化",q:"Hongdae four cut photo booth Seoul"},
+ // 推薦・市區（蠶室）
+ {n:"樂天世界 Lotte World",c:"city",lat:37.5110,lng:127.0980,d:"蠶室｜室內外主題樂園",q:"Lotte World Adventure Seoul"},
+ {n:"樂天世界塔・SEOUL SKY",c:"city",lat:37.5125,lng:127.1025,d:"蠶室｜首爾高空景觀",q:"Seoul Sky Lotte World Tower"},
+ {n:"石村湖 Seokchon Lake",c:"city",lat:37.5080,lng:127.1040,d:"蠶室｜湖景散步",q:"Seokchon Lake Seoul"},
+ {n:"樂天世界 Mall",c:"city",lat:37.5135,lng:127.1035,d:"蠶室｜購物、餐廳與休閒",q:"Lotte World Mall Seoul"},
+ {n:"樂天世界水族館",c:"city",lat:37.5128,lng:127.1045,d:"蠶室｜海洋生物與室內活動",q:"Lotte World Aquarium Seoul"},
+ {n:"KidZania Seoul",c:"city",lat:37.5130,lng:127.1160,d:"蠶室｜兒童職業體驗",q:"KidZania Seoul"},
+ {n:"松理團路 Songnidan-gil",c:"city",lat:37.5100,lng:127.1080,d:"蠶室｜特色咖啡與餐廳街",q:"Songnidan-gil Seoul"},
+ // 推薦・市區（明洞）
+ {n:"明洞購物街",c:"city",lat:37.5636,lng:126.9826,d:"明洞｜購物・夜間小吃",q:"Myeongdong Shopping Street Seoul"},
+ {n:"Olive Young 明洞旗艦店",c:"city",lat:37.5640,lng:126.9835,d:"明洞｜K-Beauty・保養彩妝",q:"Olive Young Myeongdong Flagship Seoul"},
+ {n:"明洞聖堂",c:"city",lat:37.5633,lng:126.9873,d:"明洞｜歷史建築・拍照",q:"Myeongdong Cathedral Seoul"},
+ {n:"南山首爾塔 N Seoul Tower",c:"city",lat:37.5512,lng:126.9882,d:"明洞｜地標・城市夜景",q:"N Seoul Tower Seoul"},
+ {n:"新世界 The Heritage",c:"city",lat:37.5600,lng:126.9810,d:"明洞｜歷史建築・設計選物",q:"Shinsegae The Heritage Myeongdong Seoul"},
+ {n:"南山谷韓屋村",c:"city",lat:37.5590,lng:126.9940,d:"明洞｜傳統文化・韓屋庭院",q:"Namsangol Hanok Village Seoul"},
+ // 推薦・市區（冬季）
+ {n:"首爾廣場溜冰場",c:"city",lat:37.5650,lng:126.9780,d:"市區冬季｜離明洞近，傍晚順路（至 2/9）",q:"Seoul Plaza Ice Skating Rink"},
+ {n:"漢江雪橇場（纛島）",c:"city",lat:37.5290,lng:127.0670,d:"市區冬季｜離蠶室不遠（至 2/14）",q:"Ttukseom Hangang Park sledding"},
+ {n:"室內釣魚咖啡廳（新村）",c:"city",lat:37.5560,lng:126.9370,d:"市區冬季｜離弘大近，天氣太冷的備案",q:"Sinchon fishing cafe Seoul"},
+ // 推薦・冬季近郊
+ {n:"羊駝世界 Alpaca World",c:"winter",lat:37.8254,lng:127.8837,d:"洪川｜與 Vivaldi 同郡，雪場往返最順路",q:"Alpaca World Hongcheon"},
+ {n:"魚飛冰谷 Eobi Ice Valley",c:"winter",lat:37.5896,lng:127.5105,d:"加平｜冰瀑雪景，雪場回市區順路",q:"Eobi Ice Valley Gapyeong"},
+ {n:"南怡島 Nami Island",c:"winter",lat:37.7900,lng:127.5258,d:"加平｜雪景散步，雪場回市區順路",q:"Nami Island Gapyeong"},
+ {n:"晨靜樹木園燈光節",c:"winter",lat:37.7428,lng:127.3519,d:"加平｜冬季燈海，建議跟團或包車",q:"Garden of Morning Calm Gapyeong"},
+ {n:"清平雪冰鱒魚胡瓜魚節",c:"winter",lat:37.7340,lng:127.4250,d:"加平｜冰釣候補，2027 日期未公布",q:"Cheongpyeong Gapyeong"},
+ {n:"楊平冰鱒魚節（水美村）",c:"winter",lat:37.5450,lng:127.7450,d:"楊平｜湖釣冰釣至 3/7，建議專程一日遊",q:"Soomy Village Yangpyeong"},
+ {n:"冬季採草莓（楊平兩水里）",c:"winter",lat:37.5450,lng:127.3220,d:"楊平｜與冰釣或加平一日遊合併",q:"Yangpyeong strawberry farm"},
+ {n:"抱川白雲溪谷冬將軍節",c:"winter",lat:38.0722,lng:127.4099,d:"抱川｜冰釣雪橇至 2/9，專程一日遊",q:"Baegun Valley Pocheon"}
+];
+const map=L.map('map',{scrollWheelZoom:true}).setView([37.62,127.25],9);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
+// 已確定動線：機場 -> 首爾市區 -> Vivaldi
+L.polyline([[37.4602,126.4407],[37.5636,126.9826],[37.6481,127.6841]],{color:'#e5484d',weight:3,dashArray:'8 8'}).addTo(map);
+// 推薦順路走廊：首爾 -> 晨靜 -> 清平 -> 南怡島 -> Vivaldi -> 羊駝世界
+L.polyline([[37.5636,126.9826],[37.7428,127.3519],[37.7340,127.4250],[37.7900,127.5258],[37.6481,127.6841],[37.8254,127.8837]],{color:'#0e9594',weight:3,dashArray:'4 8'}).addTo(map);
+const icons={
+ confirmed:L.divIcon({className:'',html:'<div class="pin confirmed"><b>★</b></div>',iconSize:[34,34],iconAnchor:[17,32]}),
+ pending:L.divIcon({className:'',html:'<div class="pin pending"><b>✈</b></div>',iconSize:[26,26],iconAnchor:[13,24]}),
+ city:L.divIcon({className:'',html:'<div class="pin city"><b>●</b></div>',iconSize:[26,26],iconAnchor:[13,24]}),
+ winter:L.divIcon({className:'',html:'<div class="pin winter"><b>❄</b></div>',iconSize:[26,26],iconAnchor:[13,24]})
+};
+const markers=[];
+PLACES.forEach(p=>{
+ const m=L.marker([p.lat,p.lng],{icon:icons[p.c]}).addTo(map)
+  .bindPopup('<h3>'+p.n+'</h3><p>'+p.d+'</p><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener noreferrer">Google 地圖導航 ↗</a>');
+ p.marker=m; markers.push(p);
+ const listId=p.c==='city'?'list-city':p.c==='winter'?'list-winter':'list-confirmed';
+ const btn=document.createElement('button'); btn.className='item';
+ btn.innerHTML='<strong>'+p.n+'</strong><small>'+p.d+'</small>';
+ btn.addEventListener('click',()=>{map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),12)); m.openPopup(); document.getElementById('map').scrollIntoView({behavior:'smooth'});});
+ document.getElementById(listId).appendChild(btn);
+});
+// 天氣預報：Open-Meteo 即時抓取，開頁更新 + 每 30 分鐘自動更新 + 手動更新
+const WX_SPOTS=[
+ {n:"首爾市區",lat:37.5636,lng:126.9826},
+ {n:"Vivaldi Park（洪川）",lat:37.6481,lng:127.6841},
+ {n:"加平（南怡島一帶）",lat:37.7900,lng:127.5258}
+];
+const WX_CODE={0:"☀️ 晴",1:"🌤️ 大致晴",2:"⛅ 多雲",3:"☁️ 陰",45:"🌫️ 霧",48:"🌫️ 霧",51:"🌦️ 毛毛雨",53:"🌦️ 毛毛雨",55:"🌦️ 毛毛雨",61:"🌧️ 雨",63:"🌧️ 雨",65:"🌧️ 大雨",71:"🌨️ 雪",73:"🌨️ 雪",75:"❄️ 大雪",77:"🌨️ 雪粒",80:"🌦️ 陣雨",81:"🌧️ 陣雨",82:"🌧️ 暴雨",85:"🌨️ 陣雪",86:"❄️ 大陣雪",95:"⛈️ 雷雨"};
+async function loadWeather(){
+ const box=document.getElementById('wx-cards');
+ try{
+  const cards=await Promise.all(WX_SPOTS.map(async sp=>{
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+sp.lat+'&longitude='+sp.lng+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
+   const r=await fetch(url); if(!r.ok) throw new Error(r.status);
+   const d=await r.json();
+   const days=d.daily.time.map((t,i)=>{
+     const dt=new Date(t+'T00:00:00'); const wd='日一二三四五六'[dt.getDay()];
+     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1.5px dashed #b9d2ee;font-size:13px"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+'（'+wd+'）</span><span>'+(WX_CODE[d.daily.weather_code[i]]||'—')+'</span><span><b>'+Math.round(d.daily.temperature_2m_min[i])+'°</b> ~ <b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b></span><span>💧'+(d.daily.precipitation_probability_max[i]??'—')+'%</span></div>';
+   }).join('');
+   return '<div class="item" style="cursor:default"><strong>'+sp.n+'</strong><small>現在 '+(WX_CODE[d.current.weather_code]||'')+' '+Math.round(d.current.temperature_2m)+'°C，體感 '+Math.round(d.current.apparent_temperature)+'°C</small>'+days+'</div>';
+  }));
+  box.innerHTML=cards.join('');
+  const now=new Date();
+  document.getElementById('wx-updated').textContent='最後更新：'+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。';
+ }catch(e){
+  box.innerHTML='<div class="item" style="cursor:default"><strong>天氣暫時抓不到</strong><small>網路恢復後按手動更新，或稍後重開頁面。</small></div>';
+ }
+}
+loadWeather();
+setInterval(loadWeather,30*60*1000);
+document.getElementById('wx-refresh').addEventListener('click',loadWeather);
+document.querySelectorAll('.filters button').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  // 天氣預報：Open-Meteo 即時抓取，開頁更新 + 每 30 分鐘自動更新 + 手動更新
+const WX_SPOTS=[
+ {n:"首爾市區",lat:37.5636,lng:126.9826},
+ {n:"Vivaldi Park（洪川）",lat:37.6481,lng:127.6841},
+ {n:"加平（南怡島一帶）",lat:37.7900,lng:127.5258}
+];
+const WX_CODE={0:"☀️ 晴",1:"🌤️ 大致晴",2:"⛅ 多雲",3:"☁️ 陰",45:"🌫️ 霧",48:"🌫️ 霧",51:"🌦️ 毛毛雨",53:"🌦️ 毛毛雨",55:"🌦️ 毛毛雨",61:"🌧️ 雨",63:"🌧️ 雨",65:"🌧️ 大雨",71:"🌨️ 雪",73:"🌨️ 雪",75:"❄️ 大雪",77:"🌨️ 雪粒",80:"🌦️ 陣雨",81:"🌧️ 陣雨",82:"🌧️ 暴雨",85:"🌨️ 陣雪",86:"❄️ 大陣雪",95:"⛈️ 雷雨"};
+async function loadWeather(){
+ const box=document.getElementById('wx-cards');
+ try{
+  const cards=await Promise.all(WX_SPOTS.map(async sp=>{
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+sp.lat+'&longitude='+sp.lng+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
+   const r=await fetch(url); if(!r.ok) throw new Error(r.status);
+   const d=await r.json();
+   const days=d.daily.time.map((t,i)=>{
+     const dt=new Date(t+'T00:00:00'); const wd='日一二三四五六'[dt.getDay()];
+     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1.5px dashed #b9d2ee;font-size:13px"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+'（'+wd+'）</span><span>'+(WX_CODE[d.daily.weather_code[i]]||'—')+'</span><span><b>'+Math.round(d.daily.temperature_2m_min[i])+'°</b> ~ <b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b></span><span>💧'+(d.daily.precipitation_probability_max[i]??'—')+'%</span></div>';
+   }).join('');
+   return '<div class="item" style="cursor:default"><strong>'+sp.n+'</strong><small>現在 '+(WX_CODE[d.current.weather_code]||'')+' '+Math.round(d.current.temperature_2m)+'°C，體感 '+Math.round(d.current.apparent_temperature)+'°C</small>'+days+'</div>';
+  }));
+  box.innerHTML=cards.join('');
+  const now=new Date();
+  document.getElementById('wx-updated').textContent='最後更新：'+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。';
+ }catch(e){
+  box.innerHTML='<div class="item" style="cursor:default"><strong>天氣暫時抓不到</strong><small>網路恢復後按手動更新，或稍後重開頁面。</small></div>';
+ }
+}
+loadWeather();
+setInterval(loadWeather,30*60*1000);
+document.getElementById('wx-refresh').addEventListener('click',loadWeather);
+document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  btn.setAttribute('aria-pressed','true');
+  const f=btn.dataset.filter; const pts=[];
+  markers.forEach(p=>{
+   const show=f==='all'||p.c===f||(f==='confirmed'&&p.c==='pending');
+   if(show){p.marker.addTo(map); pts.push([p.lat,p.lng]);} else {map.removeLayer(p.marker);}
+  });
+  if(pts.length) map.fitBounds(pts,{padding:[36,36]});
+ });
+});
+</script>
+<script>
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("離線快取註冊失敗",e)));
+}
+</script>
+</body></html>

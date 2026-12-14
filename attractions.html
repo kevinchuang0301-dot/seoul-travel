@@ -276,7 +276,7 @@ footer{background:#fff;color:#17365d;border-top:2.5px solid #17365d;font-weight:
 
 .route{margin-top:14px;background:#fff7e6;border:2px dashed #e0a458;border-radius:14px;padding:10px 14px;font-size:13px;color:#7a5510;font-weight:700}
 </style></head><body>
-<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html" class="active" aria-current="page">景點介紹</a></div></div></nav>
+<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html" class="active" aria-current="page">景點介紹</a><a href="./map.html">地圖總覽</a></div></div></nav>
 <header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027</div><h1>弘大 × 蠶室 × 明洞 × 冬季限定</h1><p>從 K-POP 街頭文化、樂園湖景，到冰釣、雪景與燈海，探索首爾與近郊的冬季景點。</p></header>
 <main><section class="intro" id="explore"><div class="eyebrow">01 / EXPLORE</div><h2>推薦景點與實景照片</h2></section>
 <div class="tabs" role="tablist" aria-label="選擇區域"><button id="tab-hongdae" role="tab" aria-controls="hongdae" aria-selected="true" onclick="selectArea('hongdae')"><span class="tab-zh">弘大</span><span class="tab-en">HONGDAE</span></button><button id="tab-jamsil" role="tab" aria-controls="jamsil" aria-selected="false" onclick="selectArea('jamsil')"><span class="tab-zh">蠶室</span><span class="tab-en">JAMSIL</span></button><button id="tab-myeongdong" role="tab" aria-controls="myeongdong" aria-selected="false" onclick="selectArea('myeongdong')"><span class="tab-zh">明洞</span><span class="tab-en">MYEONGDONG</span></button><button id="tab-winter" role="tab" aria-controls="winter" aria-selected="false" onclick="selectArea('winter')"><span class="tab-zh">冬季限定</span><span class="tab-en">WINTER</span></button></div>
@@ -293,7 +293,7 @@ footer{background:#fff;color:#17365d;border-top:2.5px solid #17365d;font-weight:
 </tbody></table></div><p class="note">圖片由第三方網站載入，可能受連線與防盜連限制；請點選「照片來源」查看原始網頁。照片權利仍屬原作者或權利人，公開展示與轉載須遵守原始網站規範。各景點營業資訊請以官方公告為準。</p></section></main>
 <footer>首爾區域介紹｜弘大 × 蠶室 × 明洞 × 冬季限定 · 繁體中文</footer>
 <script>function selectArea(name){for(const key of ['hongdae','jamsil','myeongdong','winter']){const selected=key===name;document.getElementById(key).hidden=!selected;document.getElementById('tab-'+key).setAttribute('aria-selected',String(selected));}}document.querySelectorAll('[role="tab"]').forEach((node,i,list)=>node.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();let n=(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;list[n].focus();selectArea(list[n].id.replace('tab-',''))}}));</script>
-<nav class="bottom-nav" aria-label="主要導覽"><a href="./"><span class="nav-icon" aria-hidden="true">▦</span>行事曆</a><a href="./attractions.html" aria-current="page"><span class="nav-icon" aria-hidden="true">⌖</span>景點介紹</a></nav>
+<nav class="bottom-nav" aria-label="主要導覽"><a href="./"><span class="nav-icon" aria-hidden="true">▦</span>行事曆</a><a href="./attractions.html" aria-current="page"><span class="nav-icon" aria-hidden="true">⌖</span>景點介紹</a><a href="./map.html"><span class="nav-icon" aria-hidden="true">◎</span>地圖總覽</a></nav>
 <script>
 if("serviceWorker" in navigator){
 	window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("離線快取註冊失敗",e)));
