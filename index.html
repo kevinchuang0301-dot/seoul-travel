@@ -234,6 +234,65 @@ body{background:var(--bg);color:var(--ink);line-height:1.65}
 	}
 	.mobile-connection-notice[data-kind="offline"]{background:#ffb4a2;border-color:#fa6b50;color:#721d12}
 }
+
+/* B theme: blue hand-drawn travel journal (2026-12-14) */
+:root{--bg:#eef6ff;--ink:#17365d;--muted:#5a7396;--border:#17365d;--line:#17365d;--blue:#dbeafe;--accent:#f59e0b}
+body{background-color:#eef6ff;background-image:linear-gradient(rgba(47,111,183,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,183,.13) 1px,transparent 1px);background-size:24px 24px;color:#17365d}
+.desktop-site-nav{background:rgba(255,255,255,.96);border-bottom:2.5px solid #17365d;box-shadow:none}
+.site-brand{color:#17365d}.site-brand span{color:#5a7396}
+.site-links a{color:#17365d;border:2px solid transparent;border-radius:999px}
+.site-links a:hover{background:#dbeafe}
+.site-links a.active,.site-links a.active:hover{background:#dbeafe;color:#17365d;border-color:#17365d;box-shadow:2px 2px 0 #17365d}
+.page-hero{background:transparent;color:#17365d;text-align:left;max-width:1120px;margin:18px auto 0;padding:10px 24px 4px}
+.page-hero .eyebrow{color:#2f6fb7;letter-spacing:.12em}
+.page-hero h1{color:#17365d;text-decoration:underline wavy #7db3e8 3px;text-underline-offset:8px}
+.page-hero p{color:#17365d;margin:10px 0 0;display:inline-block;background:#fff;border:2px solid #17365d;border-radius:999px;padding:4px 14px;font-weight:700;box-shadow:2px 2px 0 #17365d}
+@media(max-width:700px){
+ .page-hero{margin-top:8px;padding:10px 16px 2px}
+ .bottom-nav{background:#fff;border-top:2.5px solid #17365d;box-shadow:none}
+ .bottom-nav a{color:#5a7396;border:2px solid transparent;border-radius:999px}
+ .bottom-nav a[aria-current="page"]{color:#17365d;background:#dbeafe;border-color:#17365d}
+}
+
+.toolbar,.editor,.notice{background:#fff;border:2.5px solid #17365d;border-radius:20px;box-shadow:4px 4px 0 rgba(23,54,93,.9)}
+.notice{border-left:8px solid #f59e0b}
+button{border:2px solid #17365d;border-radius:999px;color:#17365d;background:#fff;font-weight:700}
+button:active{transform:translate(1px,1px)}
+.primary{background:#17365d;border-color:#17365d;color:#fff;box-shadow:3px 3px 0 #7db3e8}
+.calendar-wrap{border:2.5px solid #17365d;border-radius:20px;box-shadow:5px 5px 0 rgba(23,54,93,.9);background:#fff}
+.day{border-right:2px dashed rgba(23,54,93,.35)}
+.day:nth-child(-n+7){border-bottom:2px dashed rgba(23,54,93,.35)}
+.day-head{background:#dbeafe;border-bottom:2px solid #17365d;color:#17365d}
+.day-head.holiday{color:#c82323;background:#ffe4e6}
+.event{border:2px solid #17365d;border-radius:14px;background:#fff;box-shadow:2px 2px 0 rgba(23,54,93,.55)}
+.event small,.event .event-time{color:#5a7396}
+.add{border:2px dashed #2f6fb7;color:#2f6fb7;background:#eef6ff}
+.fields input,.fields textarea,.fields select{border:2px solid #17365d;border-radius:12px;color:#17365d}
+.fields input[readonly]{background:#dbeafe;color:#17365d}
+.category-face{border:2px solid #17365d;border-radius:16px;color:#17365d}
+.category-options input:checked+.category-face{background:#dbeafe;border:2.5px solid #17365d;color:#17365d;box-shadow:2px 2px 0 #17365d}
+.form-feedback{border:2px solid #17365d;border-radius:14px}
+.offline-notice{border:2px solid #17365d;border-radius:999px}
+@media(max-width:700px){
+ .mobile-overview,.mobile-detail{background:#fff;border:2.5px solid #17365d;border-radius:20px;box-shadow:4px 4px 0 rgba(23,54,93,.9)}
+ .mobile-overview{box-shadow:0 4px 0 rgba(23,54,93,.9)}
+ .mobile-overview h2,.mobile-detail h2{color:#17365d}
+ .mobile-detail h2{font-size:24px;text-decoration:underline wavy #7db3e8 2px;text-underline-offset:5px}
+ .mobile-refresh{border:2px solid #17365d;border-radius:999px;color:#17365d;background:#dbeafe}
+ .mobile-weekdays span{color:#5a7396;font-weight:800}
+ .mobile-days button{background:#eef6ff;border:2px solid rgba(23,54,93,.35);border-radius:12px;color:#17365d}
+ .mobile-days button.selected{background:#17365d;color:#fff;border-color:#17365d;box-shadow:2px 2px 0 #7db3e8}
+ .mobile-days button .dot{background:#f59e0b}
+ .mobile-days button.selected .dot{background:#fbbf24}
+ .mobile-group-heading{color:#17365d;background:#dbeafe;border:2px solid #17365d;border-radius:999px;display:inline-block;padding:2px 12px}
+ .mobile-detail .flex-card,.mobile-detail .timeline-card{border:2px solid #17365d;border-left:6px solid #2f6fb7;border-radius:16px;background:#fff;box-shadow:2px 2px 0 rgba(23,54,93,.5)}
+ .mobile-detail .flex-card{border-left-color:#f59e0b}
+ .mobile-detail .flex-card strong,.mobile-detail .timeline-card strong{color:#17365d}
+ .mobile-detail .timeline-time{color:#17365d;background:#dbeafe;border:2px solid #17365d;border-radius:999px;align-self:start;padding:3px 0}
+ .mobile-detail .mobile-add{border:2px dashed #2f6fb7;border-radius:999px;color:#17365d;background:#eef6ff}
+ .mobile-connection-notice{border:2px solid #17365d!important;border-radius:999px!important}
+}
+
 </style></head><body>
 <nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span></a><div class="site-links"><a href="./" class="active" aria-current="page">行事曆</a><a href="./attractions.html">景點介紹</a></div></div></nav>
 <header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027</div><h1>2027 春節旅遊行事曆</h1><div class="hero-subline"><p>1/31～2/13 · 兩週行程規劃</p><span id="mobile-connection-notice" class="mobile-connection-notice hide" role="status" aria-live="polite"></span></div></header>
