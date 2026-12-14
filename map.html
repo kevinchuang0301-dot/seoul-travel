@@ -52,7 +52,7 @@ footer{text-align:center;background:#fff;color:#17365d;border-top:2.5px solid #1
  .nav-icon{display:block;font-size:16px;line-height:1.2}
 }
 </style></head><body>
-<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span><small class="site-version" aria-label="網站版號">v202612140005</small></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
+<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span><small class="site-version" aria-label="網站版號">v202612140006</small></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
 <header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027 · MAP</div><h1>地圖總覽</h1>
 <p>紅色是已確定行程，橘色是待確認，藍色與綠色是推薦景點。點標記或下方清單可以看說明與導航。</p></header>
 <main>
@@ -306,6 +306,49 @@ if("serviceWorker" in navigator){
 		font-size:11px;
 		line-height:1.4;
 		color:#5a7396;
+	}
+}
+
+/* Desktop map title follows the same editorial layout as Attractions. */
+@media(min-width:701px){
+	header.page-hero{
+		background:transparent;
+		color:#17365d;
+		text-align:left;
+		max-width:1120px;
+		margin:18px auto 0;
+		padding:10px 24px 4px;
+	}
+	header.page-hero .eyebrow{
+		color:#2f6fb7;
+		font-size:11px;
+		font-weight:800;
+		letter-spacing:.12em;
+	}
+	header.page-hero h1{
+		color:#17365d;
+		font-size:clamp(26px,3.5vw,38px);
+		line-height:1.24;
+		letter-spacing:-.025em;
+		margin:8px 0;
+		text-decoration:underline wavy #7db3e8 3px;
+		text-underline-offset:8px;
+	}
+	header.page-hero p{
+		display:inline-block;
+		width:auto;
+		max-width:740px;
+		margin:10px 0 0;
+		background:#fff;
+		border:2px solid #17365d;
+		border-radius:999px;
+		padding:4px 14px;
+		box-shadow:2px 2px 0 #17365d;
+		color:#17365d;
+		font-size:14px;
+		font-weight:700;
+		line-height:1.65;
+		text-align:left;
 	}
 }
 </style>
