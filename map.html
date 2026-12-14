@@ -176,4 +176,16 @@ if("serviceWorker" in navigator){
  nav.bottom-nav .nav-icon{display:block;font-size:16px;line-height:1.2}
 }
 </style>
+<style>
+/* 上方 title bar：與行事曆/景點頁原規格一致（照抄原頁 CSS 數值） */
+.desktop-site-nav{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:2.5px solid #17365d;box-shadow:none}
+.desktop-site-nav .inner{max-width:1120px;margin:0 auto;padding:9px 24px;min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.site-brand{text-decoration:none;white-space:nowrap;font-weight:900;font-size:18px;letter-spacing:.08em;color:#17365d}
+.site-brand span{font-size:12px;font-weight:700;letter-spacing:.1em;color:#5a7396;margin-left:4px}
+.site-links{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:750}
+.site-links a{text-decoration:none;font-size:15px;font-weight:750;padding:10px 22px;border-radius:999px;color:#17365d;border:2px solid transparent;transition:background .2s,color .2s}
+.site-links a:hover{background:#dbeafe}
+.site-links a.active,.site-links a.active:hover{background:#dbeafe;color:#17365d;border-color:#17365d;box-shadow:2px 2px 0 #17365d}
+@media(max-width:700px){.desktop-site-nav{display:none}}
+</style>
 </body></html>
