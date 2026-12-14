@@ -69,9 +69,7 @@ footer{text-align:center;background:#fff;color:#17365d;border-top:2.5px solid #1
 <button data-filter="winter" aria-pressed="false">推薦・冬季近郊</button>
 </div>
 <div id="map" aria-label="首爾行地圖"></div>
-<h2>天氣預報</h2>
-<p class="note" style="margin:0 0 12px">開頁面自動抓最新預報（Open-Meteo），停留期間每 30 分鐘自動更新，也可以手動更新。出發前兩週起會顯示到旅遊日期的預報。<span id="wx-updated"></span> <button id="wx-refresh" style="cursor:pointer;font:800 12.5px system-ui,'Noto Sans TC',sans-serif;padding:3px 12px;border-radius:999px;border:2px solid #17365d;background:#dbeafe;color:#17365d">手動更新</button></p>
-<div class="list" id="wx-cards"></div>
+
 
 <h2>已確定與待確認</h2>
 <div class="list" id="list-confirmed"></div>
@@ -150,69 +148,9 @@ PLACES.forEach(p=>{
  btn.addEventListener('click',()=>{map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),12)); m.openPopup(); document.getElementById('map').scrollIntoView({behavior:'smooth'});});
  document.getElementById(listId).appendChild(btn);
 });
-// 天氣預報：Open-Meteo 即時抓取，開頁更新 + 每 30 分鐘自動更新 + 手動更新
-const WX_SPOTS=[
- {n:"首爾市區",lat:37.5636,lng:126.9826},
- {n:"Vivaldi Park（洪川）",lat:37.6481,lng:127.6841},
- {n:"加平（南怡島一帶）",lat:37.7900,lng:127.5258}
-];
-const WX_CODE={0:"☀️ 晴",1:"🌤️ 大致晴",2:"⛅ 多雲",3:"☁️ 陰",45:"🌫️ 霧",48:"🌫️ 霧",51:"🌦️ 毛毛雨",53:"🌦️ 毛毛雨",55:"🌦️ 毛毛雨",61:"🌧️ 雨",63:"🌧️ 雨",65:"🌧️ 大雨",71:"🌨️ 雪",73:"🌨️ 雪",75:"❄️ 大雪",77:"🌨️ 雪粒",80:"🌦️ 陣雨",81:"🌧️ 陣雨",82:"🌧️ 暴雨",85:"🌨️ 陣雪",86:"❄️ 大陣雪",95:"⛈️ 雷雨"};
-async function loadWeather(){
- const box=document.getElementById('wx-cards');
- try{
-  const cards=await Promise.all(WX_SPOTS.map(async sp=>{
-   const url='https://api.open-meteo.com/v1/forecast?latitude='+sp.lat+'&longitude='+sp.lng+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
-   const r=await fetch(url); if(!r.ok) throw new Error(r.status);
-   const d=await r.json();
-   const days=d.daily.time.map((t,i)=>{
-     const dt=new Date(t+'T00:00:00'); const wd='日一二三四五六'[dt.getDay()];
-     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1.5px dashed #b9d2ee;font-size:13px"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+'（'+wd+'）</span><span>'+(WX_CODE[d.daily.weather_code[i]]||'—')+'</span><span><b>'+Math.round(d.daily.temperature_2m_min[i])+'°</b> ~ <b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b></span><span>💧'+(d.daily.precipitation_probability_max[i]??'—')+'%</span></div>';
-   }).join('');
-   return '<div class="item" style="cursor:default"><strong>'+sp.n+'</strong><small>現在 '+(WX_CODE[d.current.weather_code]||'')+' '+Math.round(d.current.temperature_2m)+'°C，體感 '+Math.round(d.current.apparent_temperature)+'°C</small>'+days+'</div>';
-  }));
-  box.innerHTML=cards.join('');
-  const now=new Date();
-  document.getElementById('wx-updated').textContent='最後更新：'+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。';
- }catch(e){
-  box.innerHTML='<div class="item" style="cursor:default"><strong>天氣暫時抓不到</strong><small>網路恢復後按手動更新，或稍後重開頁面。</small></div>';
- }
-}
-loadWeather();
-setInterval(loadWeather,30*60*1000);
-document.getElementById('wx-refresh').addEventListener('click',loadWeather);
 document.querySelectorAll('.filters button').forEach(btn=>{
  btn.addEventListener('click',()=>{
-  // 天氣預報：Open-Meteo 即時抓取，開頁更新 + 每 30 分鐘自動更新 + 手動更新
-const WX_SPOTS=[
- {n:"首爾市區",lat:37.5636,lng:126.9826},
- {n:"Vivaldi Park（洪川）",lat:37.6481,lng:127.6841},
- {n:"加平（南怡島一帶）",lat:37.7900,lng:127.5258}
-];
-const WX_CODE={0:"☀️ 晴",1:"🌤️ 大致晴",2:"⛅ 多雲",3:"☁️ 陰",45:"🌫️ 霧",48:"🌫️ 霧",51:"🌦️ 毛毛雨",53:"🌦️ 毛毛雨",55:"🌦️ 毛毛雨",61:"🌧️ 雨",63:"🌧️ 雨",65:"🌧️ 大雨",71:"🌨️ 雪",73:"🌨️ 雪",75:"❄️ 大雪",77:"🌨️ 雪粒",80:"🌦️ 陣雨",81:"🌧️ 陣雨",82:"🌧️ 暴雨",85:"🌨️ 陣雪",86:"❄️ 大陣雪",95:"⛈️ 雷雨"};
-async function loadWeather(){
- const box=document.getElementById('wx-cards');
- try{
-  const cards=await Promise.all(WX_SPOTS.map(async sp=>{
-   const url='https://api.open-meteo.com/v1/forecast?latitude='+sp.lat+'&longitude='+sp.lng+'&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
-   const r=await fetch(url); if(!r.ok) throw new Error(r.status);
-   const d=await r.json();
-   const days=d.daily.time.map((t,i)=>{
-     const dt=new Date(t+'T00:00:00'); const wd='日一二三四五六'[dt.getDay()];
-     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1.5px dashed #b9d2ee;font-size:13px"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+'（'+wd+'）</span><span>'+(WX_CODE[d.daily.weather_code[i]]||'—')+'</span><span><b>'+Math.round(d.daily.temperature_2m_min[i])+'°</b> ~ <b>'+Math.round(d.daily.temperature_2m_max[i])+'°</b></span><span>💧'+(d.daily.precipitation_probability_max[i]??'—')+'%</span></div>';
-   }).join('');
-   return '<div class="item" style="cursor:default"><strong>'+sp.n+'</strong><small>現在 '+(WX_CODE[d.current.weather_code]||'')+' '+Math.round(d.current.temperature_2m)+'°C，體感 '+Math.round(d.current.apparent_temperature)+'°C</small>'+days+'</div>';
-  }));
-  box.innerHTML=cards.join('');
-  const now=new Date();
-  document.getElementById('wx-updated').textContent='最後更新：'+now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'。';
- }catch(e){
-  box.innerHTML='<div class="item" style="cursor:default"><strong>天氣暫時抓不到</strong><small>網路恢復後按手動更新，或稍後重開頁面。</small></div>';
- }
-}
-loadWeather();
-setInterval(loadWeather,30*60*1000);
-document.getElementById('wx-refresh').addEventListener('click',loadWeather);
-document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed','false'));
   btn.setAttribute('aria-pressed','true');
   const f=btn.dataset.filter; const pts=[];
   markers.forEach(p=>{
