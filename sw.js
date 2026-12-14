@@ -1,7 +1,7 @@
 // Seoul Trip 2027 - offline read-only website shell.
 // Bump this version whenever the cached application shell changes.
-const CACHE_NAME="seoul-trip-v13";
-const SHELL=["./","./index.html","./attractions.html","./map.html","./calendar-config.js","./apple-touch-icon.png"];
+const CACHE_NAME="seoul-trip-v14";
+const SHELL=["./","./index.html","./attractions.html","./map.html","./site-update.js","./calendar-config.js","./apple-touch-icon.png"];
 const FIREBASE_MODULES=[
 	"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",
 	"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js"
@@ -25,6 +25,10 @@ self.addEventListener("fetch",event=>{
 	const request=event.request;
 	if(request.method!=="GET")return;
 	const url=new URL(request.url);
+	if(url.origin===self.location.origin&&url.pathname.endsWith("/version.json")){
+		event.respondWith(fetch(new Request(request,{cache:"no-store"})).catch(()=>Response.error()));
+		return;
+	}
 	if(url.origin===self.location.origin){
 		event.respondWith((async()=>{
 			const cache=await caches.open(CACHE_NAME);
