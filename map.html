@@ -53,7 +53,7 @@ footer{text-align:center;background:#fff;color:#17365d;border-top:2.5px solid #1
 }
 </style></head><body>
 <nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span><small class="site-version" aria-label="網站版號">v202612140005</small></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
-<header><div class="eyebrow">SEOUL TRIP · 2027 · MAP</div><h1>地圖總覽</h1>
+<header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027 · MAP</div><h1>地圖總覽</h1>
 <p>紅色是已確定行程，橘色是待確認，藍色與綠色是推薦景點。點標記或下方清單可以看說明與導航。</p></header>
 <main>
 <div class="legend">
@@ -270,6 +270,42 @@ if("serviceWorker" in navigator){
 	nav.desktop-site-nav .site-links a.active,
 	nav.desktop-site-nav .site-links a[aria-current="page"]{
 		border-color:#17365d;
+	}
+}
+
+/* Match the map title to the calendar/attractions mobile title structure. */
+@media(max-width:700px){
+	header.page-hero{
+		max-width:1120px;
+		margin:8px auto 0;
+		padding:10px 16px 2px;
+		text-align:left;
+		background:transparent;
+		color:#17365d;
+	}
+	header.page-hero .eyebrow{
+		color:#2f6fb7;
+		font-size:10px;
+		font-weight:800;
+		letter-spacing:.12em;
+		line-height:1.5;
+	}
+	header.page-hero h1{
+		color:#17365d;
+		font-size:20px;
+		font-weight:700;
+		line-height:1.25;
+		letter-spacing:-.025em;
+		margin:3px 0 2px;
+		text-decoration:underline wavy #7db3e8 3px;
+		text-underline-offset:8px;
+	}
+	header.page-hero p{
+		max-width:none;
+		margin:0;
+		font-size:11px;
+		line-height:1.4;
+		color:#5a7396;
 	}
 }
 </style>
