@@ -320,5 +320,42 @@ if("serviceWorker" in navigator){
  table{min-width:0;width:100%}
  th,td{padding:10px 8px;font-size:12.5px;overflow-wrap:anywhere}
 }
+
+/* Shared navigation geometry: keep header and mobile dock stationary between pages. */
+@media(min-width:701px){
+	html{scrollbar-gutter:stable}
+	.desktop-site-nav{height:70.5px;box-sizing:border-box}
+	.desktop-site-nav .inner{height:68px;min-height:68px;box-sizing:border-box}
+	.desktop-site-nav .site-links a{line-height:24.75px;box-sizing:border-box}
+}
+@media(max-width:700px){
+	nav.bottom-nav{
+		height:64px;
+		min-height:64px;
+		max-height:64px;
+		box-sizing:border-box;
+		align-items:stretch;
+	}
+	nav.bottom-nav a{
+		display:flex;
+		flex:1 1 0;
+		min-width:0;
+		height:59px;
+		min-height:59px;
+		box-sizing:border-box;
+		flex-direction:column;
+		justify-content:center;
+		align-items:center;
+		gap:1px;
+		padding:7px 4px;
+		line-height:17px;
+		white-space:nowrap;
+	}
+	nav.bottom-nav a .nav-icon{
+		display:block;
+		font-size:16px;
+		line-height:19px;
+	}
+}
 </style>
 </body></html>
