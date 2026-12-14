@@ -52,7 +52,7 @@ footer{text-align:center;background:#fff;color:#17365d;border-top:2.5px solid #1
  .nav-icon{display:block;font-size:16px;line-height:1.2}
 }
 </style></head><body>
-<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span><small class="site-version" aria-label="網站版號">v202612140007</small></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
+<nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span><small class="site-version" aria-label="網站版號">v202612140008</small></a><div class="site-links"><a href="./">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html" class="active" aria-current="page">地圖總覽</a></div></div></nav>
 <header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027 · MAP</div><h1>地圖總覽</h1>
 <p>紅色是已確定行程，橘色是待確認，藍色與綠色是推薦景點。點標記或下方清單可以看說明與導航。</p></header>
 <main>
@@ -116,7 +116,7 @@ const PLACES=[
  {n:"漢江雪橇場（纛島）",c:"city",lat:37.5290,lng:127.0670,d:"市區冬季｜離蠶室不遠（至 2/14）",q:"Ttukseom Hangang Park sledding"},
  {n:"室內釣魚咖啡廳（新村）",c:"city",lat:37.5560,lng:126.9370,d:"市區冬季｜離弘大近，天氣太冷的備案",q:"Sinchon fishing cafe Seoul"},
  // 推薦・冬季近郊
- {n:"羊駝世界 Alpaca World",c:"winter",lat:37.8254,lng:127.8837,d:"洪川｜與 Vivaldi 同郡，雪場往返最順路",q:"Alpaca World Hongcheon"},
+ {n:"羊駝世界 Alpaca World",c:"winter",lat:37.8254,lng:127.8837,d:"洪川｜在 Vivaldi Park 往內陸方向，非回首爾順路，需另外繞路安排",q:"Alpaca World Hongcheon"},
  {n:"魚飛冰谷 Eobi Ice Valley",c:"winter",lat:37.5896,lng:127.5105,d:"加平｜冰瀑雪景，雪場回市區順路",q:"Eobi Ice Valley Gapyeong"},
  {n:"南怡島 Nami Island",c:"winter",lat:37.7900,lng:127.5258,d:"加平｜雪景散步，雪場回市區順路",q:"Nami Island Gapyeong"},
  {n:"晨靜樹木園燈光節",c:"winter",lat:37.7428,lng:127.3519,d:"加平｜冬季燈海，建議跟團或包車",q:"Garden of Morning Calm Gapyeong"},
@@ -148,6 +148,20 @@ PLACES.forEach(p=>{
  btn.addEventListener('click',()=>{map.flyTo([p.lat,p.lng],Math.max(map.getZoom(),12)); m.openPopup(); document.getElementById('map').scrollIntoView({behavior:'smooth'});});
  document.getElementById(listId).appendChild(btn);
 });
+// Direct link from Attractions: select a matching marker and open its details.
+const selectedPlace=new URLSearchParams(location.search).get("place");
+if(selectedPlace){
+	const target=markers.find(p=>p.q===selectedPlace);
+	if(target){
+		// Let Leaflet finish sizing the map before focusing the destination.
+		requestAnimationFrame(()=>{
+			map.invalidateSize();
+			map.setView([target.lat,target.lng],13,{animate:false});
+			target.marker.openPopup();
+			document.getElementById("map").scrollIntoView({block:"center",behavior:"instant"});
+		});
+	}
+}
 document.querySelectorAll('.filters button').forEach(btn=>{
  btn.addEventListener('click',()=>{
   document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed','false'));
