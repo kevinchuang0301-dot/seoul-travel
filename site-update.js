@@ -1,7 +1,7 @@
 // Shared site version watcher. Runs on all three pages; never updates while offline.
 (()=>{
 	"use strict";
-	const CURRENT_VERSION="202612140007";
+	const CURRENT_VERSION="202612140008";
 	const POLL_INTERVAL=60000;
 	const RETRY_INTERVAL=15000;
 	let checking=false;
