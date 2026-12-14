@@ -1,6 +1,6 @@
 // Seoul Trip 2027 - offline read-only website shell.
 // Bump this version whenever the cached application shell changes.
-const CACHE_NAME="seoul-trip-v4";
+const CACHE_NAME="seoul-trip-v5";
 const SHELL=["./","./index.html","./attractions.html","./map.html","./calendar-config.js","./apple-touch-icon.png"];
 const FIREBASE_MODULES=[
 	"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js",

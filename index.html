@@ -53,7 +53,7 @@
 @media(max-width:700px){
  body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
  .site-nav{display:none}
- .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:90;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#fff;border-top:1px solid #dce2e1;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -5px 15px #18343e12}
+ .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:90;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fff;border-top:1px solid #dce2e1;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -5px 15px #18343e12}
  .bottom-nav a{text-decoration:none;color:#60727b;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;border-radius:10px;padding:4px}
  .bottom-nav a[aria-current="page"]{color:#1e4c5a;background:#e8f2f4}
  .bottom-nav .nav-icon{font-size:21px;line-height:1.2}
@@ -106,7 +106,7 @@ body{background:var(--bg);color:var(--ink);line-height:1.65}
 	body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 	.bottom-nav{
 		min-height:56px;
-		grid-template-columns:repeat(2,minmax(0,1fr));
+		grid-template-columns:repeat(3,minmax(0,1fr));
 		gap:8px;
 		padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
 		background:rgba(255,255,255,.98);
@@ -293,6 +293,9 @@ button:active{transform:translate(1px,1px)}
  .mobile-connection-notice{border:2px solid #17365d!important;border-radius:999px!important}
 }
 
+.day-weather{display:inline-block;margin:2px 0 14px;background:#dbeafe;border:2px solid #17365d;border-radius:999px;padding:6px 16px;font-size:13.5px;font-weight:800;color:#17365d;box-shadow:2px 2px 0 rgba(23,54,93,.55)}
+.day-weather:empty{display:none}
+.day-weather small{font-weight:700;color:#5a7396}
 </style></head><body>
 <nav class="desktop-site-nav" aria-label="網站主要導覽"><div class="inner"><a class="site-brand" href="./">SEOUL <span>TRIP 2027</span></a><div class="site-links"><a href="./" class="active" aria-current="page">行事曆</a><a href="./attractions.html">景點介紹</a><a href="./map.html">地圖總覽</a></div></div></nav>
 <header class="page-hero"><div class="eyebrow">SEOUL TRIP · 2027</div><h1>2027 春節旅遊行事曆</h1><div class="hero-subline"><p>1/31～2/13 · 兩週行程規劃</p><span id="mobile-connection-notice" class="mobile-connection-notice hide" role="status" aria-live="polite"></span></div></header>
@@ -308,6 +311,7 @@ button:active{transform:translate(1px,1px)}
 	</section>
 	<section class="mobile-detail" aria-live="polite">
 		<div class="mobile-detail-header"><h2 id="mobile-date-heading"></h2><button type="button" class="mobile-add" id="mobile-add">＋ 新增事項</button></div>
+		<div id="day-weather" class="day-weather" aria-live="polite"></div>
 		<div id="mobile-events"></div>
 	</section>
 </div>
@@ -451,6 +455,7 @@ function renderMobile(){
 	});
 	const dayIndex=dates.indexOf(activeDate);
 	el("mobile-date-heading").textContent=names[dayIndex]||"";
+	if(typeof renderDayWeather==="function")renderDayWeather(activeDate);
 	const todayItems=items.filter(e=>e.date===activeDate).sort(compareItineraryItems);
 
 
@@ -642,4 +647,38 @@ if("serviceWorker" in navigator){
 </script>
 <script src="./calendar-config.js"></script>
 <nav class="bottom-nav" aria-label="主要導覽"><a href="./" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>行事曆</a><a href="./attractions.html"><span class="nav-icon" aria-hidden="true">⌖</span>景點介紹</a><a href="./map.html"><span class="nav-icon" aria-hidden="true">◎</span>地圖總覽</a></nav>
+<script>
+// 每日天氣：開頁即時抓 Open-Meteo（首爾＋洪川），點日期顯示該日預報；每 30 分鐘自動更新
+const WX_CODE={0:"☀️ 晴",1:"🌤️ 大致晴",2:"⛅ 多雲",3:"☁️ 陰",45:"🌫️ 霧",48:"🌫️ 霧",51:"🌦️ 毛毛雨",53:"🌦️ 毛毛雨",55:"🌦️ 毛毛雨",61:"🌧️ 雨",63:"🌧️ 雨",65:"🌧️ 大雨",71:"🌨️ 雪",73:"🌨️ 雪",75:"❄️ 大雪",77:"🌨️ 雪粒",80:"🌦️ 陣雨",81:"🌧️ 陣雨",82:"🌧️ 暴雨",85:"🌨️ 陣雪",86:"❄️ 大陣雪",95:"⛈️ 雷雨"};
+let wxData=null,wxDate=null;
+async function loadDayWeather(){
+ try{
+  const spots={seoul:[37.5636,126.9826],hongcheon:[37.6481,127.6841]};
+  const out={};
+  for(const [k,[lat,lng]] of Object.entries(spots)){
+   const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16');
+   if(!r.ok) throw new Error(r.status);
+   const d=await r.json(); out[k]={};
+   d.daily.time.forEach((t,i)=>{out[k][t]={code:d.daily.weather_code[i],max:d.daily.temperature_2m_max[i],min:d.daily.temperature_2m_min[i],rain:d.daily.precipitation_probability_max[i]};});
+  }
+  wxData=out;
+ }catch(e){ wxData=wxData||{}; }
+ renderDayWeather();
+}
+function renderDayWeather(date){ if(date)wxDate=date; const activeDate=wxDate; if(!activeDate)return;
+ const box=document.getElementById('day-weather'); if(!box) return;
+ const ski=activeDate>='2027-02-03'&&activeDate<='2027-02-05';
+ const place=ski?'Vivaldi Park（洪川）':'首爾';
+ const w=wxData&&wxData[ski?'hongcheon':'seoul']&&wxData[ski?'hongcheon':'seoul'][activeDate];
+ if(w){
+  box.innerHTML=(WX_CODE[w.code]||'🌡️')+' '+place+' '+Math.round(w.min)+'° ~ '+Math.round(w.max)+'°C <small>降雨機率 '+(w.rain??'—')+'%</small>';
+ }else if(wxData){
+  box.innerHTML='🌡️ '+place+'天氣 <small>預報尚未開放，出發前約兩週自動顯示</small>';
+ }else{
+  box.innerHTML='🌡️ '+place+'天氣 <small>載入中…</small>';
+ }
+}
+loadDayWeather();
+setInterval(loadDayWeather,30*60*1000);
+</script>
 </body></html>
